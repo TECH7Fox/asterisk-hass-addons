@@ -9,6 +9,10 @@ function is_addon() {
     [[ -n "${SUPERVISOR_TOKEN:-}" ]]
 }
 
+function generate_password() {
+    openssl rand -hex 16
+}
+
 if is_addon; then
     readonly ha_url="http://supervisor/core"
 
@@ -30,14 +34,36 @@ else
         addon_config=$(cat "${default_addon_config_path}")
     fi
 
-    # Overrides calling the Supervisor API on bashio::config calls. The Bashio of debian-base
-    # 9.4.0 and later reads the options through bashio::app.config, the one before it through
-    # bashio::addon.config.
+    # Overrides calling the Supervisor API on bashio::config and bashio::app.option calls.
+    # The Bashio of debian-base 9.4.0 and later uses bashio::app.*, older versions use bashio::addon.*.
     function bashio::app.config() {
         echo "${addon_config}"
     }
     function bashio::addon.config() {
         bashio::app.config
+    }
+
+    function bashio::app.option() {
+        local key="${1}"
+        local value="${2:-}"
+        local updated_config
+
+        if [[ -f "${addon_config_path}" ]]; then
+            updated_config=$(jq --arg key "${key}" --arg value "${value}" '.[$key] = $value' "${addon_config_path}") || return 1
+        else
+            mkdir -p "$(dirname "${addon_config_path}")" || return 1
+            updated_config=$(jq -n --arg key "${key}" --arg value "${value}" '{($key): $value}') || return 1
+            touch "${addon_config_path}" || return 1
+            chmod 600 "${addon_config_path}" || return 1
+        fi
+
+        printf '%s\n' "${updated_config}" > "${addon_config_path}" || return 1
+        addon_config=$(
+            jq --slurp 'reduce .[] as $item ({}; . * $item)' "${default_addon_config_path}" "${addon_config_path}"
+        ) || return 1
+    }
+    function bashio::addon.option() {
+        bashio::app.option "$@"
     }
 fi
 readonly ha_token="${HA_TOKEN:-"${SUPERVISOR_TOKEN:-}"}"
@@ -110,7 +136,13 @@ chmod 600 "${keys_dir}"/*.pem
 bashio::log.info "Generating Asterisk config files from add-on configuration..."
 
 if bashio::config.is_empty 'ami_password'; then
-    bashio::exit.nok "'ami_password' must be set"
+    bashio::log.info "Generating random 'ami_password' and saving to configuration..."
+    ami_password=$(generate_password)
+    if ! bashio::app.option 'ami_password' "${ami_password}"; then
+        bashio::exit.nok "Failed to save auto-generated 'ami_password' to configuration"
+    fi
+else
+    ami_password=$(bashio::config 'ami_password')
 fi
 
 webui=$(bashio::config 'webui')
@@ -122,7 +154,7 @@ fi
 # symlinked file, like when the container is restarted
 rm -f "${etc_asterisk}/manager.conf"
 bashio::var.json \
-    password "$(bashio::config 'ami_password')" \
+    password "${ami_password}" \
     webui "^${webui}" |
     tempio \
         -template "${tempio_dir}/manager.conf.gtpl" \
@@ -151,7 +183,11 @@ video_support=$(bashio::config 'video_support')
 # If `auto_add` is enabled, retrieve the list of persons using the Home Assistant API
 if bashio::var.true "${auto_add}"; then
     if bashio::config.is_empty 'auto_add_secret'; then
-        bashio::exit.nok "'auto_add_secret' must be set when 'auto_add' is enabled"
+        bashio::log.info "Generating random 'auto_add_secret' and saving to configuration..."
+        auto_add_secret=$(generate_password)
+        if ! bashio::app.option 'auto_add_secret' "${auto_add_secret}"; then
+            bashio::exit.nok "Failed to save auto-generated 'auto_add_secret' to configuration"
+        fi
     fi
 
     bashio::log.info "Retrieving the list of persons from Home Assistant"

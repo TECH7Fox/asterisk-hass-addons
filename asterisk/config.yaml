@@ -19,7 +19,7 @@ map:
   # To allow the add-on migrate from home assistant config to add-on config
   - homeassistant_config:rw
 options:
-  ami_password: null
+  ami_password: ""
   auto_add: true
   auto_add_secret: ""
   video_support: false
@@ -36,9 +36,9 @@ options:
   log_level: info
   webui: true
 schema:
-  ami_password: password
+  ami_password: password?
   auto_add: bool
-  auto_add_secret: password
+  auto_add_secret: password?
   video_support: bool
   additional_sounds:
     - str

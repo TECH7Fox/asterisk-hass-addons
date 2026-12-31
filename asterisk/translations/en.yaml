@@ -3,6 +3,7 @@ configuration:
     name: AMI Password
     description: >-
       The password that will be used for the `admin` user in AMI.
+      Leave empty to automatically generate a random password on startup.
   video_support:
     name: Video Support
     description: >-
@@ -12,7 +13,7 @@ configuration:
     name: Auto Add Secret
     description: >-
       The secret set for every auto-added extension.
-      Change this to something secure.
+      Leave empty to automatically generate a random secret on startup.
   auto_add:
     name: Auto Add Extensions
     description: >-

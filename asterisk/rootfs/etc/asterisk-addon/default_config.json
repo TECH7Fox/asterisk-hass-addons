@@ -1,5 +1,5 @@
 {
-  "ami_password": null,
+  "ami_password": "",
   "video_support": false,
   "auto_add": false,
   "auto_add_secret": "",

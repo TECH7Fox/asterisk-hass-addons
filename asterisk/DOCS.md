@@ -19,7 +19,7 @@ Or you can also use it as a standalone docker container. See [4.0.0 release note
 ## Using
 
 1. The certificate to your registered domain should already be created via the [Duck DNS](https://github.com/home-assistant/hassio-addons/tree/master/duckdns) or [Let's Encrypt](https://github.com/home-assistant/hassio-addons/tree/master/letsencrypt) add-on or another method. Make sure that the certificate files exist in the `/ssl/` directory.
-2. Check the add-on configuration by going to the **_Configuration_** tab. You need to at least fill the _AMI Password_ and the _Auto add secret_ (if you leave _Auto add extensions_ enabled).
+2. Optionally review the add-on configuration in the **_Configuration_** tab. If left empty, _AMI Password_ and _Auto add secret_ (when _Auto add extensions_ is enabled) are automatically generated and saved on first startup.
 3. Start the add-on by clicking in the **_START_** button.
 
 ## Configuring Asterisk
@@ -40,7 +40,7 @@ We expose some configuration options to simplify the setup of the Asterisk serve
 
 ### Option: `ami_password`
 
-Set's the password for the Asterisk Manager Interface, to connect to the [Asterisk integration](https://github.com/TECH7Fox/Asterisk-integration).
+Sets the password for the Asterisk Manager Interface, to connect to the [Asterisk integration](https://github.com/TECH7Fox/Asterisk-integration). If left empty, a random password is automatically generated and saved to the configuration on startup.
 
 ### Option: `auto_add`
 
@@ -50,7 +50,7 @@ Creates a extension for every [person](https://www.home-assistant.io/integration
 
 ### Option: `auto_add_secret`
 
-The secret for the auto generated extensions, when `auto_add` is enabled.
+The secret for the auto generated extensions, when `auto_add` is enabled. If left empty, a random secret is automatically generated and saved to the configuration on startup.
 
 ### Option: `video_support`
 
