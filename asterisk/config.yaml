@@ -1,5 +1,5 @@
 name: Asterisk
-version: 6.5.1
+version: 6.6.0
 breaking_versions:
   - 6.0.0
   - 5.1.0
