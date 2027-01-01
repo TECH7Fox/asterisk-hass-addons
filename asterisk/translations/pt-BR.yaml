@@ -3,6 +3,7 @@ configuration:
     name: Senha AMI
     description: >-
       A senha que será usada para o usuário `admin` na AMI.
+      Deixe em branco para gerar automaticamente uma senha aleatória na inicialização.
   video_support:
     name: Suporte de vídeo
     description: >-
@@ -12,7 +13,7 @@ configuration:
     name: Adicionar Segredo Automático
     description: >-
       O conjunto de segredos para cada extensão adicionada automaticamente.
-      Altere isso para algo seguro.
+      Deixe em branco para gerar automaticamente um segredo aleatório na inicialização.
   auto_add:
     name: Adicionar extensões automaticamente
     description: >-
