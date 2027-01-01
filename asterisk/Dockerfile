@@ -228,7 +228,9 @@ RUN \
     # install asterisk binaries and modules \
     DESTDIR="${INSTALL_DIR}" make install; \
     # install example configuration \
-    DESTDIR="${INSTALL_DIR}" make samples
+    DESTDIR="${INSTALL_DIR}" make samples; \
+    # remove deprecated sample users.conf to avoid startup warnings \
+    rm -f "${INSTALL_DIR}/etc/asterisk/users.conf"
 
 ## Install chan-dongle
 WORKDIR /usr/src/asterisk-chan-dongle
