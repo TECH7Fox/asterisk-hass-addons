@@ -30,9 +30,14 @@ else
         addon_config=$(cat "${default_addon_config_path}")
     fi
 
-    # Overrides calling the Supervisor API on bashio::config calls
-    function bashio::addon.config() {
+    # Overrides calling the Supervisor API on bashio::config calls. The Bashio of debian-base
+    # 9.4.0 and later reads the options through bashio::app.config, the one before it through
+    # bashio::addon.config.
+    function bashio::app.config() {
         echo "${addon_config}"
+    }
+    function bashio::addon.config() {
+        bashio::app.config
     }
 fi
 readonly ha_token="${HA_TOKEN:-"${SUPERVISOR_TOKEN:-}"}"
