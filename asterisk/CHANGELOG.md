@@ -3,11 +3,22 @@
 
 # Changelog
 
-## 6.5.1
+## 6.6.0
+
+### New Features
+
+- Auto-generate random `ami_password` and `auto_add_secret` on first start when left empty ([#474](https://github.com/TECH7Fox/asterisk-hass-addons/pull/474))
+- Enable `chan_websocket` channel driver ([#472](https://github.com/TECH7Fox/asterisk-hass-addons/pull/472))
 
 ### Bug Fixes
 
-- Fix the container not starting outside Home Assistant (standalone Docker) since 6.5.0: the options are read from `/config/config.json` again instead of asking the Supervisor, which is not there (`Could not resolve host: supervisor`)
+- Fix the container not starting outside Home Assistant (standalone Docker) since 6.5.0: read options from `/config/config.json` via both `bashio::app.config` and `bashio::addon.config` ([#476](https://github.com/TECH7Fox/asterisk-hass-addons/pull/476))
+- Eliminate noisy Asterisk startup module errors and deprecated `users.conf` warning ([#475](https://github.com/TECH7Fox/asterisk-hass-addons/pull/475))
+
+### Maintenance
+
+- Migrate legacy s6-overlay `cont-init.d` / `services.d` scripts to s6-overlay v3 `s6-rc.d` and `user-bundles.d` ([#473](https://github.com/TECH7Fox/asterisk-hass-addons/pull/473))
+- Bump `hassio-addons/debian-base` from `9.5.1` to `9.6.0` ([#470](https://github.com/TECH7Fox/asterisk-hass-addons/pull/470))
 
 ## 6.5.0
 
