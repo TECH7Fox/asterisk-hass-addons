@@ -3,6 +3,12 @@
 
 # Changelog
 
+## 6.5.1
+
+### Bug Fixes
+
+- Fix the container not starting outside Home Assistant (standalone Docker) since 6.5.0: the options are read from `/config/config.json` again instead of asking the Supervisor, which is not there (`Could not resolve host: supervisor`)
+
 ## 6.5.0
 
 ### New Features
